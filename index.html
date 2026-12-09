@@ -92,6 +92,10 @@ h2{margin:2px 0 4px;font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacin
 textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;background:var(--card);resize:vertical}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .ok{margin:0;font-size:14.5px;color:var(--ok);font-weight:700}
+.tgbox{margin-top:14px;padding:16px;border:1.5px solid var(--blue);border-radius:14px;background:var(--soft)}
+.tgbox ol{margin:8px 0 14px;padding-left:22px;font-size:15.5px;line-height:1.5}
+.tgbox .btn{width:100%}
+.tgbox textarea{margin-bottom:12px;min-height:160px;font-size:14px}
 .mute{color:var(--mute)}
 footer{padding-block:4px 30px;font-size:13.5px;color:var(--mute)}
 @media (max-width:820px){
@@ -254,17 +258,33 @@ function render(){const S=steps(),i=cur(),s=S[i],main=document.getElementById("m
   blocks.forEach(x=>{const j=S.indexOf(x);h+=`<div class="sb"><div class="sbh"><h3>${E(x.t)}</h3><button type="button" class="edit" data-go="${j}">Изменить</button></div>`+
    qsOf(x.b).filter(q=>!q.info).map(q=>`<div class="row"><span>${E(q.t)}</span>${ansHtml(q)}</div>`).join("")+`</div>`});
   h+=`</section><section class="card"><div class="q"><h3>Что ещё важно? Напиши своими словами</h3><p class="h">Например, что не нравится в нынешней квартире или что точно должно быть в новой</p><textarea id="note" placeholder="Необязательно">${E(st.note)}</textarea></div>
-   <div class="acts" style="margin-top:14px"><a class="btn" id="send" href="#" target="_blank" rel="noopener">Отправить Денису в Telegram</a><button type="button" class="btn ghost" id="copy">Скопировать ответы</button></div>
+   <div class="acts" style="margin-top:14px"><button type="button" class="btn" id="send">Отправить Денису в Telegram</button><button type="button" class="btn ghost" id="copy">Скопировать ответы</button></div>
+   <div class="tgbox" id="tgbox" hidden><p class="ok" id="tgok">Ответы скопированы</p>
+    <textarea id="tgtext" readonly hidden></textarea>
+    <ol><li>Нажми «Открыть Telegram» — откроется чат со мной.</li><li id="tgstep">Нажми и удерживай поле сообщения, затем выбери «Вставить».</li><li>Отправь сообщение.</li></ol>
+    <a class="btn" id="tgopen" href="https://t.me/DenisTarasovSpb" target="_blank" rel="noopener">Открыть Telegram</a></div>
    <p class="ok" id="okmsg" ${st.sent||COPIED?"":"hidden"}>${COPIED?"Ответы скопированы — вставь их в чат со мной.":"Спасибо! Подберу варианты под твои ответы и пришлю в Telegram."}</p></section>`;
   h+=`<div class="bnav"><button type="button" class="btn ghost" data-go="${i-1}">Назад</button></div>`}
  main.innerHTML=h;
  const send=document.getElementById("send");
- if(send){const upd=()=>{send.href="https://t.me/DenisTarasovSpb?text="+encodeURIComponent(msg())};upd();
-  document.getElementById("note").addEventListener("input",e=>{st.note=e.target.value;keep();upd()});
-  send.addEventListener("click",()=>{upd();st.sent=true;keep();setTimeout(()=>{COPIED=false;render()},300)});
-  document.getElementById("copy").addEventListener("click",async()=>{const t=msg();let ok=false;
-   try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
-   COPIED=ok;const m=document.getElementById("okmsg");m.hidden=false;m.textContent=ok?"Ответы скопированы — вставь их в чат со мной.":"Не получилось скопировать — нажми «Отправить Денису в Telegram»."})}
+ /* Ответы не кладём в ссылку t.me/…?text=: Telegram отвечает «400 Bad Request» на ссылку длиннее ~4 тысяч знаков,
+    а заполненная анкета даёт 5–10 тысяч. Поэтому копируем текст и открываем чат — человек вставляет и отправляет. */
+ /* в части браузеров (встроенный браузер Telegram и др.) запись в буфер может зависнуть — ждём не больше 1,2 с, потом запасной способ */
+ const copyText=async t=>{try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,r)=>setTimeout(r,1200))]);return true}catch(e){
+   const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;opacity:0";
+   document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();return ok}};
+ if(send){
+  document.getElementById("note").addEventListener("input",e=>{st.note=e.target.value;keep()});
+  send.addEventListener("click",async()=>{const t=msg(),box=document.getElementById("tgbox"),ta=document.getElementById("tgtext");
+   document.getElementById("okmsg").hidden=true;box.hidden=false;document.getElementById("tgok").textContent="Копирую ответы…";
+   const ok=await copyText(t);
+   document.getElementById("tgok").textContent=ok?"Ответы скопированы":"Скопируй ответы: нажми на текст и удерживай, затем «Выделить всё» и «Копировать»";
+   document.getElementById("tgstep").textContent=ok?"Нажми и удерживай поле сообщения, затем выбери «Вставить».":"Нажми и удерживай поле сообщения, выбери «Вставить» и проверь, что ответы вставились.";
+   ta.hidden=ok;ta.value=ok?"":t;document.getElementById("tgok").style.color=ok?"":"var(--blue)";box.scrollIntoView({behavior:"smooth",block:"center"})});
+  document.getElementById("tgopen").addEventListener("click",()=>{st.sent=true;keep();setTimeout(()=>{COPIED=false;render()},1500)});
+  document.getElementById("copy").addEventListener("click",async()=>{const ok=await copyText(msg());
+   COPIED=ok;document.getElementById("tgbox").hidden=true;const m=document.getElementById("okmsg");m.hidden=false;
+   m.textContent=ok?"Ответы скопированы — вставь их в чат со мной.":"Не получилось скопировать — нажми «Отправить Денису в Telegram»."})}
  const inp=document.getElementById("owninp");
  if(inp){inp.focus();inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addOwn(ADD,inp.value)}else if(e.key==="Escape"){ADD=null;render()}})}}
 function pick(q,v){const a=st.A[q.id];
