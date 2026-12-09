@@ -92,6 +92,7 @@ h2{margin:2px 0 4px;font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacin
 textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;background:var(--card);resize:vertical}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .ok{margin:0;font-size:14.5px;color:var(--ok);font-weight:700}
+.fin{margin:16px 0 0;font-size:17px;font-weight:700;line-height:1.4}
 .tgbox{margin-top:14px;padding:16px;border:1.5px solid var(--blue);border-radius:14px;background:var(--soft)}
 .tgbox ol{margin:8px 0 14px;padding-left:22px;font-size:15.5px;line-height:1.5}
 .tgbox .btn{width:100%}
@@ -168,7 +169,9 @@ const BL=[
   Q("sell","Будешь продавать квартиру или другую недвижимость, чтобы оплатить покупку?",["да","нет","пока не знаю"],{h:"например, машиноместа или коммерческое помещение"}),
   Q("when","Когда готов подписать договор?",["до Нового года","в январе — марте","не спешу"])]}
 ];
-const NV="не важно",KEY="david-podbor-0912";
+/* 09.12, перед отправкой Давиду: новый ключ — анкета у всех открывается пустой; пробные ответы Дениса под старым ключом стираем */
+const NV="не важно",KEY="david-podbor-0912-v2";
+try{localStorage.removeItem("david-podbor-0912")}catch(e){}
 let st={g:null,A:{},C:{},note:"",sent:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(st,s)}catch(e){}
 let ADD=null,COPIED=false;
@@ -258,12 +261,13 @@ function render(){const S=steps(),i=cur(),s=S[i],main=document.getElementById("m
   blocks.forEach(x=>{const j=S.indexOf(x);h+=`<div class="sb"><div class="sbh"><h3>${E(x.t)}</h3><button type="button" class="edit" data-go="${j}">Изменить</button></div>`+
    qsOf(x.b).filter(q=>!q.info).map(q=>`<div class="row"><span>${E(q.t)}</span>${ansHtml(q)}</div>`).join("")+`</div>`});
   h+=`</section><section class="card"><div class="q"><h3>Что ещё важно? Напиши своими словами</h3><p class="h">Например, что не нравится в нынешней квартире или что точно должно быть в новой</p><textarea id="note" placeholder="Необязательно">${E(st.note)}</textarea></div>
+   <p class="fin">Отправь ответы — я разберу их и пришлю тебе подходящую подборку.</p>
    <div class="acts" style="margin-top:14px"><button type="button" class="btn" id="send">Отправить Денису в Telegram</button><button type="button" class="btn ghost" id="copy">Скопировать ответы</button></div>
    <div class="tgbox" id="tgbox" hidden><p class="ok" id="tgok">Ответы скопированы</p>
     <textarea id="tgtext" readonly hidden></textarea>
     <ol><li>Нажми «Открыть Telegram» — откроется чат со мной.</li><li id="tgstep">Нажми и удерживай поле сообщения, затем выбери «Вставить».</li><li>Отправь сообщение.</li></ol>
     <a class="btn" id="tgopen" href="https://t.me/DenisTarasovSpb" target="_blank" rel="noopener">Открыть Telegram</a></div>
-   <p class="ok" id="okmsg" ${st.sent||COPIED?"":"hidden"}>${COPIED?"Ответы скопированы — вставь их в чат со мной.":"Спасибо! Подберу варианты под твои ответы и пришлю в Telegram."}</p></section>`;
+   <p class="ok" id="okmsg" ${st.sent||COPIED?"":"hidden"}>${COPIED?"Ответы скопированы — вставь их в чат со мной.":"Спасибо! Если сообщение не ушло, нажми «Отправить Денису в Telegram» ещё раз."}</p></section>`;
   h+=`<div class="bnav"><button type="button" class="btn ghost" data-go="${i-1}">Назад</button></div>`}
  main.innerHTML=h;
  const send=document.getElementById("send");
