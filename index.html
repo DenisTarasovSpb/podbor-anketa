@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="Подбор недвижимости: ответь на вопросы">
+<meta property="og:description" content="Отметь, что тебе важно, — по ответам соберу варианты">
+<meta property="og:image" content="https://denistarasovspb.github.io/podbor-anketa/og.png">
+<meta property="og:url" content="https://denistarasovspb.github.io/podbor-anketa/">
+<meta property="og:type" content="website">
+<title>Подбор недвижимости для Давида</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: личная анкета от Дениса другу — коротко, на «ты», без давления
+   IDEA: один блок вопросов на экран, слева список шагов, в конце — проверить и отправить Денису
+   COLOUR and TYPE: синий «Адвекс Юнит» #294D9D, Manrope — как подборка от 03.12
+   LAYOUT: компьютер — шаги слева; телефон — прогресс сверху, «Назад / Дальше» снизу */
+:root{color-scheme:light dark;
+ --bg:light-dark(#F3F5FA,#0F1422);--card:light-dark(#fff,#182036);--ink:light-dark(#16203A,#E7ECF7);--mute:light-dark(#5B6680,#9AA6C2);
+ --line:light-dark(#D8DEEC,#2A3553);--blue:light-dark(#294D9D,#86A8F2);--bink:light-dark(#fff,#0F1422);--soft:light-dark(#E6ECF8,#1F2B4A);
+ --ok:light-dark(#2E8B57,#5CC48A)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(16px,3vw)}
+.top{position:sticky;top:0;z-index:10;background:#1E3A7B radial-gradient(120% 160% at 85% 0%,#3A63BE,#1E3A7B);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-block:12px}
+.top b{font-size:17px;font-weight:800}
+.top span{font-size:14px;opacity:.88;white-space:nowrap}
+.prog{height:4px;background:rgba(255,255,255,.2)}
+.prog i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.lay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;padding-block:24px 40px;align-items:start}
+aside{position:sticky;top:72px;display:grid;gap:2px}
+aside .gh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 10px 4px}
+aside button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-radius:10px;padding:9px 10px;font-size:14.5px;font-weight:600;cursor:pointer}
+aside button:hover{background:var(--soft)}
+aside button[aria-current=step]{background:var(--blue);color:var(--bink)}
+aside .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800}
+aside .done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+aside button[aria-current=step] .dot{border-color:var(--bink)}
+main{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.intro h1{margin:0 0 8px;font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+.intro p{margin:0;color:var(--mute);max-width:62ch}
+.intro p+p{margin-top:8px}
+.intro .who{margin-top:10px;font-size:14px}
+.sk{margin:0;font-size:13.5px;font-weight:700;color:var(--mute)}
+h2+.q{margin-top:12px}
+h2{margin:2px 0 4px;font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.q{display:grid;gap:10px}
+.q+.q{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.q h3{margin:0;font-size:18px;font-weight:700;line-height:1.3;text-wrap:pretty}
+.q .h{margin:-4px 0 0;font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);font-size:15px;font-weight:600;cursor:pointer;text-align:left;line-height:1.3}
+.chip:hover{border-color:var(--blue)}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bink)}
+.chip.full{opacity:.45}
+.chip .x{font-size:19px;line-height:1;opacity:.85;margin-right:-4px;padding:0 2px}
+.chip.addc{border-style:dashed;color:var(--blue);background:transparent}
+.own{display:flex;gap:8px;flex-wrap:wrap}
+.own input{flex:1 1 220px;min-height:44px;border:1.5px solid var(--blue);border-radius:12px;padding:8px 12px;font-size:15px;background:var(--card)}
+.cnt{margin:0;font-size:13.5px;color:var(--mute)}
+.info{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:1.5px solid var(--blue);background:var(--blue);color:var(--bink);font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14.5px}
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.goal button{display:grid;gap:4px;align-content:start;text-align:left;padding:18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;min-height:96px}
+.goal button:hover{border-color:var(--blue)}
+.goal button b{font-size:19px;font-weight:800}
+.goal button span{font-size:14.5px;color:var(--mute)}
+.goal button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:var(--bink)}
+.goal button[aria-pressed=true] span{color:var(--bink);opacity:.85}
+.bnav{display:flex;justify-content:space-between;gap:12px}
+.bnav .btn:only-child{margin-left:auto}
+.sb{display:grid;gap:6px}
+.sb+.sb{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.sbh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sbh h3{margin:0;font-size:17px;font-weight:800}
+.edit{background:none;border:0;color:var(--blue);font-weight:700;font-size:14.5px;cursor:pointer;padding:6px 0;min-height:40px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;font-size:15px;padding-block:3px}
+.row span{color:var(--mute)}
+.row b{font-weight:700}
+.row .no{color:var(--mute);font-weight:500}
+.mine{display:inline-block;font-size:12px;font-weight:700;color:var(--blue);background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;background:var(--card);resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ok{margin:0;font-size:14.5px;color:var(--ok);font-weight:700}
+.mute{color:var(--mute)}
+footer{padding-block:4px 30px;font-size:13.5px;color:var(--mute)}
+@media (max-width:820px){
+ .lay{grid-template-columns:1fr;gap:14px;padding-block:14px 100px}
+ aside{display:none}
+ .card{padding:16px;border-radius:14px}
+ .goal{grid-template-columns:1fr}
+ .goal button{min-height:0}
+ .bnav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(20,32,70,.08)}
+ .bnav .btn{flex:1}
+ .row{grid-template-columns:1fr;gap:0;padding-block:5px}
+ .acts .btn{width:100%}
+ footer{padding-bottom:100px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><b>Подбор недвижимости</b><span id="stepno"></span></div><div class="prog"><i id="bar"></i></div></header>
+<div class="wrap lay">
+ <aside id="side" aria-label="Шаги"></aside>
+ <main id="main"></main>
+</div>
+<footer class="wrap">Подготовил Денис Тарасов, агентство недвижимости «Адвекс Юнит». Ответы хранятся в твоём браузере, пока ты сам их не отправишь.</footer>
+<script>
+const DS=["Адмиралтейский","Василеостровский","Выборгский","Калининский","Кировский","Колпинский","Красногвардейский","Красносельский","Кронштадтский","Курортный","Московский","Невский","Петроградский","Петродворцовый","Приморский","Пушкинский","Фрунзенский","Центральный"];
+const Q=(id,t,o,x)=>Object.assign({id,t,h:"",o,multi:false,max:0,any:false,ex:[],cond:null},x||{});
+/* «не важно» и ответы из ex (например, «нет») не сочетаются с другими: выбрал — остальные снимаются */
+const solo=(q,v)=>v==="не важно"||q.ex.includes(v);
+const GOAL={t:"Для чего покупаешь недвижимость?",o:[["life","Для жизни","чтобы переехать самим"],["inv","Для инвестиций","чтобы сдавать или продать дороже"]]};
+const BL=[
+ {id:"lk",br:"life",t:"Кто будет жить и когда",qs:[
+  Q("who","Кто будет жить в квартире?",["один или вдвоём","семья с детьми","несколько поколений"]),
+  Q("beds","Сколько нужно спален?",["одна","две","три и больше"],{h:"можно несколько",multi:true}),
+  Q("bath","Сколько нужно санузлов?",["один","два"],{h:"можно несколько",multi:true,any:true}),
+  Q("office","Нужно место для работы дома?",["отдельный кабинет","хватит стола в спальне","не нужно"]),
+  Q("move","Когда хочешь переехать?",["как можно скорее: дом сдан или сдаётся в 2027","через 1–2 года","могу ждать до 2031"])]},
+ {id:"ld",br:"life",t:"Дорога и машина",qs:[
+  Q("car","Как обычно передвигаешься по городу?",["на машине","на метро","по-разному"]),
+  Q("kz","Нужен удобный выезд на ЗСД и КАД?",["да, нужен","не нужен"],{cond:{q:"car",op:"≠",v:"на метро"}}),
+  Q("park","Сколько нужно мест в подземном паркинге?",["не нужно","одно","два и больше"],{cond:{q:"car",op:"≠",v:"на метро"}})]},
+ {id:"lm",br:"life",t:"Где жить",qs:[
+  Q("ds","В каких районах хочешь жить?",DS.slice(),{h:"можно несколько",multi:true}),
+  Q("near","Что должно быть рядом?",["парк или набережная","школа и детский сад","спорткомплекс с секциями для детей","фитнес и бассейн","поликлиника или медицинский центр","рестораны и кафе","тихая улица без толп"],{h:"можно несколько",multi:true})]},
+ {id:"lh",br:"life",t:"Дом и квартира",qs:[
+  Q("cls","Какой уровень дома?",["комфорт","бизнес","премиум"],{h:"можно несколько: класс дома застройщик присваивает сам",multi:true,any:true}),
+  Q("home","Что важно в самом доме?",["закрытый двор без машин","спортплощадка во дворе","потолки от 3 метров","вид на воду или парк","место для велосипедов и спортивного инвентаря","консьерж и охрана"],{h:"можно несколько",multi:true}),
+  Q("store","Где нужно место для хранения вещей?",["кладовка или гардеробная в квартире","кладовая в доме"],{h:"можно оба; кладовую в доме обычно покупают отдельно, чаще всего она на этаже паркинга",multi:true,any:true}),
+  Q("pet","Будет ли в квартире питомец?",["да, собака","да, кошка или другой питомец","возможно, думаем об этом","нет"],{h:"можно несколько",multi:true,ex:["нет"]}),
+  Q("shops","Магазины и кафе на первых этажах дома",["побольше — всё нужное рядом","поменьше — тише, без разгрузок и запахов кухни"],{any:true}),
+  Q("fin","Отделка",["сделаю ремонт сам","нужна готовая — сразу въехать"],{any:true})]},
+ {id:"ic",br:"inv",t:"Зачем вложения",qs:[
+  Q("kind","Во что хочешь вложить?",["в квартиру","в коммерческое помещение","и в то, и в другое"]),
+  Q("kindmsg","По коммерческим помещениям пришлю отдельные вопросы: их выбирают по другим правилам.",[],{info:true,cond:{q:"kind",op:"≠",v:"в квартиру"}}),
+  Q("aim","Что важнее?",["доход от аренды","рост цены и продажа","и то, и другое"]),
+  Q("hor","На какой срок вкладываешь?",["до 3 лет: продать до сдачи или сразу после","3–10 лет","надолго: сохранить деньги"],{h:"можно несколько",multi:true}),
+  Q("liq","Что важнее, когда будешь продавать?",["продать быстро в любой момент","продать дороже, даже если дольше"])]},
+ {id:"id",br:"inv",t:"Район",qs:[
+  Q("dsimp","Важен ли район?",["не важен","важен"]),
+  Q("ds2","Какие районы?",DS.slice(),{h:"можно несколько",multi:true,cond:{q:"dsimp",op:"=",v:"важен"}})]},
+ {id:"ia",br:"inv",t:"Сдача в аренду",qs:[
+  Q("fin2","Отделка под сдачу",["нужна готовая — сразу сдавать","сделаю ремонт сам"],{any:true,cond:{q:"aim",op:"≠",v:"рост цены и продажа"}})]},
+ {id:"cb",br:"all",t:"Бюджет и первый взнос",qs:[
+  Q("bud","Сколько готов потратить на квартиру?",["до 35 млн ₽","до 40 млн ₽","до 45 млн ₽","до 50 млн ₽"]),
+  Q("pv","Сколько готов внести сразу?",["около 5%","до 20%","до 30%","больше половины"],{h:"рубли посчитаются от бюджета, который ты выбрал выше",calc:"bud"})]},
+ {id:"cp",br:"all",t:"Как платить",qs:[
+  Q("how","Как удобнее платить дальше?",["одинаковой суммой каждый месяц","крупно раз в полгода или год","основное — одним платежом в конце"],{h:"можно несколько",multi:true,any:true}),
+  Q("term","Сколько лет готов платить?",["как можно дольше","закрыть как можно скорее"],{any:true}),
+  Q("mk","Готов переплатить за рассрочку?",["только без переплаты","до 10%","не важно, если остальные условия выгодные"],{h:"бывает переплата 20–30%, зато основную сумму можно внести в 2031 году"})]},
+ {id:"cs",br:"all",t:"Сроки и твоя недвижимость",qs:[
+  Q("sell","Будешь продавать квартиру или другую недвижимость, чтобы оплатить покупку?",["да","нет","пока не знаю"],{h:"например, машиноместа или коммерческое помещение"}),
+  Q("when","Когда готов подписать договор?",["до Нового года","в январе — марте","не спешу"])]}
+];
+const NV="не важно",KEY="david-podbor-0912";
+let st={g:null,A:{},C:{},note:"",sent:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(st,s)}catch(e){}
+let ADD=null,COPIED=false;
+const E=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const allQ=()=>BL.flatMap(b=>b.qs);
+const findQ=id=>allQ().find(q=>q.id===id);
+/* «рядом детям» и «медицина» снова внутри «рядом»: отмеченное там не теряем */
+{const nr=Array.isArray(st.A.near)?st.A.near.slice():[],kd=Array.isArray(st.A.kids)?st.A.kids:[],md=Array.isArray(st.A.med)?st.A.med:[];
+ kd.forEach(v=>{if(["школа и детский сад","спорткомплекс с секциями для детей"].includes(v)&&!nr.includes(v))nr.push(v)});
+ if(md.some(v=>v!==NV)&&!nr.includes("поликлиника или медицинский центр"))nr.push("поликлиника или медицинский центр");
+ if(kd.length||md.length)st.A.near=nr;delete st.A.kids;delete st.A.med;delete st.A.eco;delete st.C.kids;delete st.C.med;delete st.C.eco}
+/* ответы на вопросы и варианты, которых больше нет, не тянем в итог */
+allQ().forEach(q=>{let a=st.A[q.id];if(a==null)return;
+ /* вопрос стал «можно несколько»: прежний единственный ответ сохраняем */
+ if(q.multi&&!Array.isArray(a))a=st.A[q.id]=a?[a]:[];else if(!q.multi&&Array.isArray(a))a=st.A[q.id]=a[0]||"";
+ const ok=v=>(v===NV&&q.any)||q.o.includes(v)||(st.C[q.id]||[]).includes(v);
+ if(Array.isArray(a))st.A[q.id]=a.filter(ok);else if(a&&!ok(a))st.A[q.id]=""});
+Object.keys(st.A).forEach(id=>{if(!findQ(id))delete st.A[id]});
+const has=a=>Array.isArray(a)?a.length>0:(a!=null&&a!=="");
+function visible(q){if(!q.cond)return true;const a=st.A[q.cond.q];if(!has(a))return false;
+ const eq=Array.isArray(a)?a.includes(q.cond.v):a===q.cond.v;return q.cond.op==="="?eq:!eq}
+const onlyCom=()=>st.g==="inv"&&st.A.kind==="в коммерческое помещение";
+function qsOf(b){let qs=b.qs.filter(visible);if(onlyCom())qs=qs.filter(q=>q.id==="kind"||q.info);return qs}
+function steps(){const S=[{k:"goal",t:"Цель покупки"}];
+ if(st.g){BL.filter(b=>(b.br===st.g||b.br==="all")&&(!onlyCom()||b.id==="ic")).forEach(b=>S.push({k:"b",b,t:b.t}));S.push({k:"itog",t:"Проверить и отправить"})}
+ return S}
+function stepDone(s){if(s.k==="goal")return!!st.g;if(s.k==="itog")return!!st.sent;
+ const qs=qsOf(s.b).filter(q=>!q.info);return qs.length>0&&qs.every(q=>has(st.A[q.id]))}
+/* первый взнос в рублях — от выбранного бюджета */
+function rub(q,o){if(!q.calc||o===NV)return o;const b=st.A[q.calc];if(typeof b!=="string")return o;const m=b.replace(/\s/g,"").match(/(\d+(?:[.,]\d+)?)/);if(!m)return o;
+ let B=parseFloat(m[1].replace(",","."));if(B>=100000)B=B/1e6;let p=null;const pm=o.match(/(\d+)\s*%/);if(pm)p=+pm[1];else if(/половин/.test(o))p=50;if(p==null||!B)return o;
+ const v=Math.round(B*p/10)/10;return o+" — "+(/больше/.test(o)?"от ":"")+String(v).replace(".",",")+" млн ₽"}
+const cur=()=>{const m=location.hash.match(/^#shag\/(\d+)$/);let i=m?+m[1]:0;const n=steps().length;return Math.max(0,Math.min(i,n-1))};
+function go(i){ADD=null;const h="#shag/"+i;if(location.hash===h)render();else location.hash=h;window.scrollTo(0,0)}
+function chipsHtml(q){const a=st.A[q.id],mine=st.C[q.id]||[];
+ const opts=q.o.concat(mine.filter(x=>!q.o.includes(x)),q.any?[NV]:[]);
+ const sel=o=>q.multi?(a||[]).includes(o):a===o;
+ const full=q.multi&&q.max&&(a||[]).filter(x=>x!==NV).length>=q.max;
+ let h=`<div class="chips" role="group" aria-label="${E(q.t)}">`+opts.map(o=>{const s=sel(o),m=mine.includes(o);
+  return `<button type="button" class="chip${!s&&full&&o!==NV?" full":""}" data-q="${q.id}" data-v="${E(o)}" aria-pressed="${s}">${E(rub(q,o))}${m?`<span class="x" data-del="${q.id}" data-v="${E(o)}" role="button" aria-label="Убрать свой ответ">×</span>`:""}</button>`}).join("");
+ if(ADD!==q.id)h+=`<button type="button" class="chip addc" data-add="${q.id}">＋ свой ответ</button>`;
+ h+=`</div>`;
+ if(ADD===q.id)h+=`<div class="own"><input id="owninp" maxlength="120" placeholder="Напиши свой ответ" aria-label="Свой ответ на вопрос «${E(q.t)}»"><button type="button" class="btn sm" data-ok="${q.id}">Добавить</button><button type="button" class="btn sm ghost" data-cancel="1">Отмена</button></div>`;
+ if(q.max)h+=`<p class="cnt">Выбрано: ${(a||[]).filter(x=>x!==NV).length} из ${q.max}${full?" — чтобы выбрать другое, сними одно из выбранных":""}</p>`;
+ return h}
+function qHtml(q){if(q.info)return `<div class="q"><div class="info">${E(q.t)}</div></div>`;
+ return `<div class="q" id="q-${q.id}"><h3>${E(q.t)}</h3>${q.h?`<p class="h">${E(q.h)}</p>`:""}${chipsHtml(q)}</div>`}
+function ansText(q,withMine){const a=st.A[q.id];if(!has(a))return"";const mine=st.C[q.id]||[];
+ const one=o=>{const t=rub(q,o);return withMine&&mine.includes(o)&&!q.o.includes(o)?t+" (свой ответ)":t};
+ return(Array.isArray(a)?a:[a]).map(one).join(", ")}
+function ansHtml(q){const a=st.A[q.id];if(!has(a))return `<b class="no">нет ответа</b>`;const mine=st.C[q.id]||[];
+ return `<b>${(Array.isArray(a)?a:[a]).map(o=>E(rub(q,o))+(mine.includes(o)&&!q.o.includes(o)?`<span class="mine">свой</span>`:"")).join(", ")}</b>`}
+function msg(){const L=["Денис, привет! Мои ответы для подбора недвижимости:",""];
+ const g=GOAL.o.find(x=>x[0]===st.g);L.push("Цель: "+(g?g[1].toLowerCase():"не выбрал"));
+ let miss=0;
+ steps().filter(s=>s.k==="b").forEach(s=>{const qs=qsOf(s.b).filter(q=>!q.info),ok=qs.filter(q=>has(st.A[q.id]));miss+=qs.length-ok.length;
+  if(!ok.length)return;L.push("",s.t.toUpperCase());
+  ok.forEach(q=>L.push("• "+q.t.replace(/\?$/,"")+": "+ansText(q,true)))});
+ if(miss)L.push("","Без ответа: "+miss);
+ if(onlyCom())L.push("","Жду вопросы по коммерческим помещениям.");
+ if(st.note.trim())L.push("","Ещё важно: "+st.note.trim());
+ return L.join("\n")}
+function render(){const S=steps(),i=cur(),s=S[i],main=document.getElementById("main");
+ document.getElementById("stepno").textContent=S.length>1?`Шаг ${i+1} из ${S.length}`:"";
+ document.getElementById("bar").style.width=(S.length>1?Math.round(i/(S.length-1)*100):0)+"%";
+ /* шаги слева */
+ let sd="";let grp="";S.forEach((x,j)=>{const g=x.k==="b"?(x.b.br==="all"?"Деньги и сроки":(st.g==="life"?"Для жизни":"Для инвестиций")):"";
+  if(g&&g!==grp){sd+=`<div class="gh">${g}</div>`;grp=g}else if(!g&&j>0){sd+=`<div class="gh">Итог</div>`}
+  const d=stepDone(x);sd+=`<button type="button" class="${d?"done":""}" data-go="${j}" ${j===i?'aria-current="step"':""}><span class="dot">${d?"✓":j+1}</span>${E(x.t)}</button>`});
+ document.getElementById("side").innerHTML=sd;
+ let h="";
+ if(s.k==="goal"){
+  h+=`<section class="card intro"><h1>Подберу варианты под твои ответы</h1><p>Ответь на вопросы: по ним я соберу расширенную подборку. Отмечай всё, что тебе важно, а если нужного ответа нет — впиши свой.</p><p>Всё сразу совпадает редко. Поэтому первыми покажу варианты, где совпало больше всего, и отмечу, чего в них нет.</p><p>Ответы сохраняются сами: можно прерваться и вернуться позже.</p><p class="who">Денис Тарасов</p></section>
+   <section class="card"><div class="q"><h3>${E(GOAL.t)}</h3><div class="goal">${GOAL.o.map(o=>`<button type="button" data-g="${o[0]}" aria-pressed="${st.g===o[0]}"><b>${o[1]}</b><span>${o[2]}</span></button>`).join("")}</div></div></section>`;
+  h+=`<div class="bnav">${st.g?`<button type="button" class="btn" data-go="1">Дальше</button>`:""}</div>`}
+ else if(s.k==="b"){
+  h+=`<section class="card"><p class="sk">${st.g==="life"&&s.b.br!=="all"?"Для жизни":st.g==="inv"&&s.b.br!=="all"?"Для инвестиций":"Деньги и сроки"}</p><h2>${E(s.t)}</h2>`+qsOf(s.b).map(qHtml).join("")+`</section>`;
+  const last=S[i+1]&&S[i+1].k==="itog";
+  h+=`<div class="bnav"><button type="button" class="btn ghost" data-go="${i-1}">Назад</button><button type="button" class="btn" data-go="${i+1}">${last?"К итогам":"Дальше"}</button></div>`}
+ else{
+  const blocks=S.filter(x=>x.k==="b");
+  const miss=blocks.flatMap(x=>qsOf(x.b).filter(q=>!q.info&&!has(st.A[q.id]))).length;
+  h+=`<section class="card"><h2>Проверь ответы и отправь мне</h2><p class="mute" style="margin:0 0 14px">Нажми «Изменить», если хочешь что-то поправить.${miss?` Без ответа ${miss} ${miss%10===1&&miss%100!==11?"вопрос":miss%10>=2&&miss%10<=4&&(miss%100<12||miss%100>14)?"вопроса":"вопросов"} — можно отправить и так.`:""}</p>`;
+  const g=GOAL.o.find(x=>x[0]===st.g);
+  h+=`<div class="sb"><div class="sbh"><h3>Цель</h3><button type="button" class="edit" data-go="0">Изменить</button></div><div class="row"><span>${E(GOAL.t)}</span><b>${g?g[1]:"—"}</b></div></div>`;
+  blocks.forEach(x=>{const j=S.indexOf(x);h+=`<div class="sb"><div class="sbh"><h3>${E(x.t)}</h3><button type="button" class="edit" data-go="${j}">Изменить</button></div>`+
+   qsOf(x.b).filter(q=>!q.info).map(q=>`<div class="row"><span>${E(q.t)}</span>${ansHtml(q)}</div>`).join("")+`</div>`});
+  h+=`</section><section class="card"><div class="q"><h3>Что ещё важно? Напиши своими словами</h3><p class="h">Например, что не нравится в нынешней квартире или что точно должно быть в новой</p><textarea id="note" placeholder="Необязательно">${E(st.note)}</textarea></div>
+   <div class="acts" style="margin-top:14px"><a class="btn" id="send" href="#" target="_blank" rel="noopener">Отправить Денису в Telegram</a><button type="button" class="btn ghost" id="copy">Скопировать ответы</button></div>
+   <p class="ok" id="okmsg" ${st.sent||COPIED?"":"hidden"}>${COPIED?"Ответы скопированы — вставь их в чат со мной.":"Спасибо! Подберу варианты под твои ответы и пришлю в Telegram."}</p></section>`;
+  h+=`<div class="bnav"><button type="button" class="btn ghost" data-go="${i-1}">Назад</button></div>`}
+ main.innerHTML=h;
+ const send=document.getElementById("send");
+ if(send){const upd=()=>{send.href="https://t.me/DenisTarasovSpb?text="+encodeURIComponent(msg())};upd();
+  document.getElementById("note").addEventListener("input",e=>{st.note=e.target.value;keep();upd()});
+  send.addEventListener("click",()=>{upd();st.sent=true;keep();setTimeout(()=>{COPIED=false;render()},300)});
+  document.getElementById("copy").addEventListener("click",async()=>{const t=msg();let ok=false;
+   try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
+   COPIED=ok;const m=document.getElementById("okmsg");m.hidden=false;m.textContent=ok?"Ответы скопированы — вставь их в чат со мной.":"Не получилось скопировать — нажми «Отправить Денису в Telegram»."})}
+ const inp=document.getElementById("owninp");
+ if(inp){inp.focus();inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addOwn(ADD,inp.value)}else if(e.key==="Escape"){ADD=null;render()}})}}
+function pick(q,v){const a=st.A[q.id];
+ if(q.multi){let s=(a||[]).slice();
+  if(solo(q,v))s=s.includes(v)?[]:[v];
+  else{s=s.filter(x=>!solo(q,x));if(s.includes(v))s=s.filter(x=>x!==v);else{if(q.max&&s.length>=q.max)return false;s.push(v)}}
+  st.A[q.id]=s}
+ else st.A[q.id]=a===v?"":v;
+ return true}
+function addOwn(id,val){const q=findQ(id),v=(val||"").trim().replace(/\s+/g," ");if(!q)return;
+ if(v){if(!q.o.includes(v)&&v!==NV){st.C[id]=(st.C[id]||[]).filter(x=>x!==v).concat(v)}
+  const a=st.A[id];
+  if(q.multi){let s=(a||[]).filter(x=>!solo(q,x));if(!s.includes(v)&&!(q.max&&s.length>=q.max))s.push(v);st.A[id]=s}else st.A[id]=v;
+  keep()}
+ ADD=null;render();const el=document.getElementById("q-"+id);if(el)el.scrollIntoView({block:"nearest"})}
+document.addEventListener("click",e=>{
+ const del=e.target.closest("[data-del]");
+ if(del){e.preventDefault();e.stopPropagation();const id=del.dataset.del,v=del.dataset.v;st.C[id]=(st.C[id]||[]).filter(x=>x!==v);
+  const a=st.A[id];if(Array.isArray(a))st.A[id]=a.filter(x=>x!==v);else if(a===v)st.A[id]="";keep();render();return}
+ const t=e.target.closest("[data-go],[data-g],[data-q],[data-add],[data-ok],[data-cancel]");if(!t)return;
+ if(t.dataset.go!=null){go(+t.dataset.go);return}
+ if(t.dataset.g){st.g=t.dataset.g;keep();go(1);return}
+ if(t.dataset.add){ADD=t.dataset.add;render();return}
+ if(t.dataset.ok){const i=document.getElementById("owninp");addOwn(t.dataset.ok,i?i.value:"");return}
+ if(t.dataset.cancel){ADD=null;render();return}
+ if(t.dataset.q){const q=findQ(t.dataset.q);if(!q)return;if(pick(q,t.dataset.v)){keep();
+  const y=t.getBoundingClientRect().top;render();const n=document.querySelector(`[data-q="${CSS.escape(q.id)}"][data-v="${CSS.escape(t.dataset.v)}"]`);
+  if(n){const d=n.getBoundingClientRect().top-y;if(Math.abs(d)>2)window.scrollBy(0,d)}}}});
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
